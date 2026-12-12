@@ -11,19 +11,15 @@ npm run start
 
 From the Expo terminal, press `a` to open the Android emulator, or scan the QR code with Expo Go on a device.
 
-## Run in a browser
+## Build an installable APK
 
 ```bash
-npm run web
+npm run apk
 ```
 
-This starts the web version locally. For a production web bundle, run:
+This builds a debug-signed APK into `build/` for personal installation. It requires Android Studio with the Android SDK installed. For quick development, use Expo Go and `npm start` instead.
 
-```bash
-npm run web:build
-```
-
-The export is a single-page app, so static hosting should route unknown paths back to `index.html` to support direct links and browser refreshes on detail pages.
+To install the APK on a connected device, enable USB debugging and run `adb install <path-to-apk>` using the generated APK path.
 
 ## Current front-end
 
@@ -33,9 +29,9 @@ The export is a single-page app, so static hosting should route unknown paths ba
 - **Money** — budget summary and recent activity using sample data.
 - **Profile** — editable display name and saved light/dark/system preference.
 
-Tasks, lists, goals, and transactions can be added or updated. Their demo data and the theme preference persist locally in SQLite. Existing data from earlier builds is copied from AsyncStorage into SQLite on first launch. Local data is unencrypted; use sample values only. No backend, sign-in, or bank connection is wired up.
+Tasks, lists, goals, transactions, and the theme preference persist locally in SQLite. Existing data from earlier builds is copied from AsyncStorage into SQLite on first launch. Data remains on this Android device and does not sync elsewhere. Uninstalling the app removes its local data, so export/backup should be added before relying on it for important information. No backend, sign-in, or bank connection is wired up.
 
-On web, SQLite is stored in that browser and does not sync with the Android app or another browser. Expo SQLite requires the COOP and COEP headers configured in `metro.config.js` during development; production hosting must send these headers too. Sign-in and remote sync are planned separately.
+The app targets Android only. A backend is not needed for this personal, single-device version.
 
 ## Project structure
 
