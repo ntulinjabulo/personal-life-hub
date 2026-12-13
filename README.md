@@ -17,9 +17,15 @@ From the Expo terminal, press `a` to open the Android emulator, or scan the QR c
 npm run apk
 ```
 
-This builds a debug-signed APK into `build/` for personal installation. It requires Android Studio with the Android SDK installed. For quick development, use Expo Go and `npm start` instead.
+This generates the Android project and builds a debug-signed APK. The output is `android/app/build/outputs/apk/debug/app-debug.apk`. It requires Android Studio with the Android SDK installed. For quick development, use Expo Go and `npm start` instead.
 
-To install the APK on a connected device, enable USB debugging and run `adb install <path-to-apk>` using the generated APK path.
+To install the APK on a connected device, enable USB debugging and run `adb install android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## GitHub APK builds and releases
+
+The GitHub Actions workflow builds an APK for pull requests and pushes to `main`. The downloadable build artifact is retained for 7 days. Pushing a version tag such as `v0.1.0-beta.1` also creates a GitHub prerelease and attaches the APK. Standard GitHub-hosted runners are free for this public repository.
+
+These are debug-signed APKs for personal testing and sideloading. Each GitHub Actions run generates its own debug signing key, so a later APK may not install as an update over an earlier GitHub-built APK. Android may require uninstalling the older build first, which deletes that installation's local app data. Keep a backup before replacing an installation with important data.
 
 ## Current front-end
 
