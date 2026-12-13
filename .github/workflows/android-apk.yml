@@ -1,0 +1,95 @@
+name: Android APK
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Check lint
+        run: npm run lint
+
+      - name: Check TypeScript
+        run: npx tsc --noEmit
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --non-interactive
+
+      - name: Build APK
+        run: cd android && ./gradlew --no-daemon assembleDebug
+
+      - name: Name APK
+        id: apk
+        run: |
+          name="life-hub-${GITHUB_SHA::7}.apk"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            name="life-hub-${GITHUB_REF_NAME}.apk"
+          fi
+          mkdir -p build
+          cp android/app/build/outputs/apk/debug/app-debug.apk "build/$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload temporary build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: life-hub-apk-${{ github.sha }}
+          path: build/${{ steps.apk.outputs.name }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub prerelease
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release notes
+        uses: actions/checkout@v4
+
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: life-hub-apk-${{ github.sha }}
+          path: build
+
+      - name: Create prerelease and attach APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_NAME: life-hub-${{ github.ref_name }}.apk
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" "build/$APK_NAME" \
+            --verify-tag \
+            --title "Life Hub $RELEASE_TAG" \
+            --notes-file .github/release-notes.md \
+            --prerelease
