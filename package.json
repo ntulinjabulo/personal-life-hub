@@ -38,7 +38,7 @@
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
-    "apk": "expo prebuild --platform android && cd android && gradlew.bat assembleDebug",
+    "apk": "expo prebuild --platform android && cd android && gradlew.bat assembleRelease",
     "lint": "expo lint"
   },
   "private": true
