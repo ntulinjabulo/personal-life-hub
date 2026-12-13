@@ -25,7 +25,7 @@ To install the APK on a connected device, enable USB debugging and run `adb inst
 
 The GitHub Actions workflow builds a standalone APK for pull requests and pushes to `main`. The downloadable build artifact is retained for 7 days. Pushing a version tag such as `v0.1.0-beta.2` also creates a GitHub prerelease and attaches the APK. Standard GitHub-hosted runners are free for this public repository.
 
-These are debug-signed APKs for personal testing and sideloading. Each GitHub Actions run generates its own debug signing key, so a later APK may not install as an update over an earlier GitHub-built APK. Android may require uninstalling the older build first, which deletes that installation's local app data. Keep a backup before replacing an installation with important data.
+These are debug-signed APKs for personal testing and sideloading, not Play Store releases. Android will require uninstalling the existing app before installing a build signed with a different key; uninstalling deletes that installation's local app data. Keep a backup before replacing an installation with important data.
 
 ## Current front-end
 
