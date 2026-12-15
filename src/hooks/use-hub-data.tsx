@@ -2,32 +2,16 @@ import { getStoredValue, setStoredValue } from '@/services/storage';
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { HubData, HubGoal, HubList, HubTask, HubTransaction } from '@/types/hub';
 
-const STORAGE_KEY = 'life-hub:data:v1';
+const STORAGE_KEY = 'life-hub:data:v2';
 const now = () => new Date().toISOString();
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 const starterData: HubData = {
   displayName: '',
-  tasks: [
-    { id: 'task-groceries', title: 'Pick up groceries', note: '4 items', listId: 'groceries', completed: false, createdAt: now() },
-    { id: 'task-dentist', title: 'Book dentist appointment', note: 'Personal', completed: false, createdAt: now() },
-  ],
-  lists: [{
-    id: 'groceries', name: 'Groceries', items: [
-      { id: 'milk', title: 'Milk', checked: false }, { id: 'bread', title: 'Bread', checked: false },
-      { id: 'apples', title: 'Apples', checked: false }, { id: 'coffee', title: 'Coffee', checked: false },
-    ],
-  }],
-  goals: [
-    { id: 'emergency-fund', title: 'Build an emergency fund', description: 'Create a little more breathing room.', progress: 6500, target: 20000, unit: 'R', stepSize: 500, stepLabel: 'Record R 500 saved' },
-    { id: 'run-10k', title: 'Run a 10K', description: 'Build up distance at a steady pace.', progress: 4, target: 8, unit: 'weeks', stepSize: 1, stepLabel: 'Mark one week complete' },
-    { id: 'read-books', title: 'Read more consistently', description: 'Make a little room for reading.', progress: 3, target: 12, unit: 'books', stepSize: 1, stepLabel: 'Mark one book read' },
-  ],
-  transactions: [
-    { id: 'tx-groceries', title: 'Groceries', category: 'Food & home', amount: 486.2, type: 'expense', date: now() },
-    { id: 'tx-salary', title: 'Salary', category: 'Income', amount: 18500, type: 'income', date: new Date(Date.now() - 86400000).toISOString() },
-    { id: 'tx-transport', title: 'Transport', category: 'Travel', amount: 320, type: 'expense', date: new Date(Date.now() - 172800000).toISOString() },
-  ],
+  tasks: [],
+  lists: [],
+  goals: [],
+  transactions: [],
 };
 
 type HubActions = {
