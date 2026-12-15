@@ -14,6 +14,7 @@ const starterData: HubData = {
   lists: [],
   goals: [],
   transactions: [],
+  appLock: false,
 };
 
 export type TaskInput = { title: string; dueAt?: string; reminderAt?: string };
@@ -37,6 +38,7 @@ type HubActions = {
   addTransaction: (transaction: Pick<HubTransaction, 'title' | 'category' | 'amount' | 'type'>) => void;
   deleteTransaction: (transactionId: string) => void;
   setDisplayName: (name: string) => void;
+  setAppLock: (enabled: boolean) => void;
 };
 
 const HubDataContext = createContext<HubActions | null>(null);
@@ -48,6 +50,7 @@ function normalizeData(saved: Partial<HubData> | null): HubData {
     lists: Array.isArray(saved?.lists) ? saved.lists : [],
     goals: Array.isArray(saved?.goals) ? saved.goals : [],
     transactions: Array.isArray(saved?.transactions) ? saved.transactions : [],
+    appLock: saved?.appLock === true,
   };
 }
 
@@ -175,7 +178,11 @@ export function HubDataProvider({ children }: PropsWithChildren) {
     setData((current) => ({ ...current, displayName: displayName.trim() }));
   }, []);
 
-  const value = useMemo(() => ({ data, loaded, addTask, updateTask, toggleTask, deleteTask, addList, addListItem, toggleListItem, deleteListItem, deleteList, addGoal, completeGoalStep, adjustGoalProgress, deleteGoal, addTransaction, deleteTransaction, setDisplayName }), [data, loaded, addTask, updateTask, toggleTask, deleteTask, addList, addListItem, toggleListItem, deleteListItem, deleteList, addGoal, completeGoalStep, adjustGoalProgress, deleteGoal, addTransaction, deleteTransaction, setDisplayName]);
+  const setAppLock = useCallback((appLock: boolean) => {
+    setData((current) => ({ ...current, appLock }));
+  }, []);
+
+  const value = useMemo(() => ({ data, loaded, addTask, updateTask, toggleTask, deleteTask, addList, addListItem, toggleListItem, deleteListItem, deleteList, addGoal, completeGoalStep, adjustGoalProgress, deleteGoal, addTransaction, deleteTransaction, setDisplayName, setAppLock }), [data, loaded, addTask, updateTask, toggleTask, deleteTask, addList, addListItem, toggleListItem, deleteListItem, deleteList, addGoal, completeGoalStep, adjustGoalProgress, deleteGoal, addTransaction, deleteTransaction, setDisplayName, setAppLock]);
   return <HubDataContext.Provider value={value}>{children}</HubDataContext.Provider>;
 }
 

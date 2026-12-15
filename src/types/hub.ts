@@ -48,4 +48,6 @@ export type HubData = {
   goals: HubGoal[];
   transactions: HubTransaction[];
   displayName: string;
+  /** Ask for biometrics or the device PIN before showing app content. */
+  appLock: boolean;
 };

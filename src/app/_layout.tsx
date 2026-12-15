@@ -3,7 +3,9 @@ import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { ActivityIndicator, View } from 'react-native';
+import { AppLockScreen } from '@/components/lock/AppLockScreen';
 import { AppThemeProvider, useAppTheme } from '@/hooks/use-app-theme';
+import { useAppLock } from '@/hooks/use-app-lock';
 import { HubDataProvider, useHubData } from '@/hooks/use-hub-data';
 import { notificationsSupported, setupNotifications } from '@/services/notifications';
 
@@ -18,6 +20,27 @@ function NotificationObserver() {
   }, [response]);
 
   return null;
+}
+
+function AppShell() {
+  const { colors, isDark } = useAppTheme();
+  const { data, setAppLock } = useHubData();
+  const { locked, unlock } = useAppLock(data.appLock);
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {notificationsSupported ? <NotificationObserver /> : null}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="lists/[listId]" />
+        <Stack.Screen name="goals/[goalId]" />
+        <Stack.Screen name="activity" />
+      </Stack>
+      {locked ? <AppLockScreen onUnlock={unlock} onDisable={() => setAppLock(false)} /> : null}
+    </>
+  );
 }
 
 function AppNavigation() {
@@ -37,19 +60,7 @@ function AppNavigation() {
     );
   }
 
-  return (
-    <>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      {notificationsSupported ? <NotificationObserver /> : null}
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="lists/[listId]" />
-        <Stack.Screen name="goals/[goalId]" />
-        <Stack.Screen name="activity" />
-      </Stack>
-    </>
-  );
+  return <AppShell />;
 }
 
 export default function RootLayout() {
