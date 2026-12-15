@@ -20,6 +20,7 @@ export default function TabLayout() {
       headerShown: false,
       tabBarActiveTintColor: colors.accent,
       tabBarInactiveTintColor: colors.secondary,
+      tabBarHideOnKeyboard: true,
       tabBarPosition: desktopWeb ? 'left' : 'bottom',
       tabBarVariant: desktopWeb ? 'material' : 'uikit',
       tabBarLabelPosition: desktopWeb ? 'beside-icon' : 'below-icon',
