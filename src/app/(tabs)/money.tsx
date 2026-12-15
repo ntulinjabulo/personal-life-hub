@@ -50,7 +50,7 @@ export default function MoneyScreen() {
   return (
     <>
       <AppScreen>
-        <PageHeader eyebrow="A clearer view of your money" title="Money" subtitle="Manual entries only · sample data for now." />
+        <PageHeader eyebrow="A clearer view of your money" title="Money" subtitle="Manual entries only · stored on this device." />
         <AppCard style={styles.balanceCard}>
           <View style={styles.cardTop}><View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}><Wallet size={18} color={colors.accent} strokeWidth={1.8} /></View><AppText variant="eyebrow" style={styles.period}>THIS MONTH</AppText></View>
           <AppText style={styles.balance}>{formatMoney(income - spent)}</AppText>

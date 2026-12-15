@@ -31,11 +31,11 @@ These are debug-signed APKs for personal testing and sideloading, not Play Store
 
 - **Home** — today overview and shortcuts.
 - **Tasks** — add and complete to-dos; includes a grocery-list preview.
-- **Goals** — progress cards using sample data.
-- **Money** — budget summary and recent activity using sample data.
+- **Goals** — add goals and track progress.
+- **Money** — manually record income and spending.
 - **Profile** — editable display name and saved light/dark/system preference.
 
-Tasks, lists, goals, transactions, and the theme preference persist locally in SQLite. Existing data from earlier builds is copied from AsyncStorage into SQLite on first launch. Data remains on this Android device and does not sync elsewhere. Uninstalling the app removes its local data, so export/backup should be added before relying on it for important information. No backend, sign-in, or bank connection is wired up.
+New installs start with empty tasks, lists, goals, and transactions. Updating from the sample-data build starts a new empty dataset; the older local entries are not shown. Current data persists locally in SQLite on this Android device and does not sync elsewhere. Uninstalling the app removes its local data, so export/backup should be added before relying on it for important information. No backend, sign-in, or bank connection is wired up.
 
 The app targets Android only. A backend is not needed for this personal, single-device version.
 
