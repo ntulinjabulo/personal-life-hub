@@ -9,16 +9,20 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { TaskRow } from '@/components/ui/TaskRow';
 import { useAppTheme } from '@/hooks/use-app-theme';
-import { getTaskNote, useHubData } from '@/hooks/use-hub-data';
+import { compareTasks, getTaskNote, useHubData } from '@/hooks/use-hub-data';
+import { useNow } from '@/hooks/use-now';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { colors } = useAppTheme();
   const { data, toggleTask } = useHubData();
-  const pendingTasks = data.tasks.filter((task) => !task.completed).slice(0, 3);
+  const now = useNow();
+  const pendingAll = data.tasks.filter((task) => !task.completed);
+  const overdue = pendingAll.filter((task) => task.dueAt && new Date(task.dueAt).getTime() < now);
+  const pendingTasks = [...pendingAll].sort(compareTasks).slice(0, 3);
   const completedCount = data.tasks.filter((task) => task.completed).length;
   const progress = data.tasks.length ? completedCount / data.tasks.length : 1;
-  const dateLabel = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+  const dateLabel = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(now));
   const greeting = data.displayName ? `Good to see you, ${data.displayName}.` : 'A little more in order.';
 
   return (
@@ -30,14 +34,14 @@ export default function HomeScreen() {
 
       <View style={[styles.focusCard, { backgroundColor: colors.accent }]}>
         <View style={styles.focusTop}><View style={styles.focusIcon}><CalendarDays size={18} color={colors.onAccent} strokeWidth={1.8} /></View><Text style={[styles.focusLabel, { color: colors.onAccent }]}>YOUR DAY</Text></View>
-        <Text style={[styles.focusTitle, { color: colors.onAccent }]}>{pendingTasks.length === 0 ? 'You’re all caught up' : `${data.tasks.filter((task) => !task.completed).length} things on your list`}</Text>
-        <Text style={[styles.focusSub, { color: colors.onAccent }]}>{pendingTasks.length === 0 ? 'Make space for whatever comes next.' : 'One step at a time. You’ve got this.'}</Text>
+        <Text style={[styles.focusTitle, { color: colors.onAccent }]}>{pendingAll.length === 0 ? 'You’re all caught up' : overdue.length ? `${overdue.length} overdue · ${pendingAll.length} open` : `${pendingAll.length} things on your list`}</Text>
+        <Text style={[styles.focusSub, { color: colors.onAccent }]}>{pendingAll.length === 0 ? 'Make space for whatever comes next.' : overdue.length ? 'Clear the overdue items first to feel lighter.' : 'One step at a time. You’ve got this.'}</Text>
         <ProgressBar progress={progress} trackColor="rgba(255,255,255,0.25)" fillColor={colors.onAccent} />
       </View>
 
       <SectionHeading title="Coming up" actionLabel="See all" onAction={() => router.push('/(tabs)/tasks')} />
       <AppCard style={styles.taskCard}>
-        {pendingTasks.length ? pendingTasks.map((task, index) => <View key={task.id}>{index > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}<TaskRow task={task} note={getTaskNote(task, data.lists)} onToggle={() => toggleTask(task.id)} /></View>) : (
+        {pendingTasks.length ? pendingTasks.map((task, index) => <View key={task.id}>{index > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}<TaskRow task={task} now={now} note={getTaskNote(task, data.lists)} onToggle={() => toggleTask(task.id)} /></View>) : (
           <View style={styles.emptyTasks}><View style={[styles.doneIcon, { backgroundColor: colors.accentSoft }]}><Check size={16} color={colors.accent} /></View><AppText variant="muted">Nothing waiting on you right now.</AppText></View>
         )}
         <Pressable onPress={() => router.push('/(tabs)/tasks')} accessibilityRole="button" style={styles.addTask}><Plus size={17} color={colors.accent} strokeWidth={2} /><AppText style={[styles.addTaskText, { color: colors.accent }]}>Add a task</AppText></Pressable>

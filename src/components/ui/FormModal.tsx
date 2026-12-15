@@ -5,9 +5,9 @@ import { X } from 'lucide-react-native';
 import { AppButton } from '@/components/ui/AppButton';
 import { useAppTheme } from '@/hooks/use-app-theme';
 
-type Props = PropsWithChildren<{ visible: boolean; title: string; onClose: () => void; onSubmit: () => void; submitLabel: string; disabled?: boolean }>;
+type Props = PropsWithChildren<{ visible: boolean; title: string; onClose: () => void; onSubmit: () => void; submitLabel: string; disabled?: boolean; submitting?: boolean }>;
 
-export function FormModal({ visible, title, onClose, onSubmit, submitLabel, disabled = false, children }: Props) {
+export function FormModal({ visible, title, onClose, onSubmit, submitLabel, disabled = false, submitting = false, children }: Props) {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -36,7 +36,7 @@ export function FormModal({ visible, title, onClose, onSubmit, submitLabel, disa
         <View style={[styles.sheet, desktopWeb && styles.webSheet, { backgroundColor: colors.background, paddingBottom: sheetBottomPadding }]}>
           <View style={styles.header}><Text style={[styles.title, { color: colors.text }]}>{title}</Text><Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={[styles.close, { backgroundColor: colors.surfaceMuted }]}><X size={18} color={colors.secondary} /></Pressable></View>
           <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.fields}>{children}</ScrollView>
-          <View style={styles.footer}><AppButton label="Cancel" variant="outline" onPress={onClose} style={styles.cancel} /><AppButton label={submitLabel} onPress={onSubmit} disabled={disabled} style={styles.submit} /></View>
+          <View style={styles.footer}><AppButton label="Cancel" variant="outline" onPress={onClose} style={styles.cancel} /><AppButton label={submitLabel} onPress={onSubmit} disabled={disabled} loading={submitting} style={styles.submit} /></View>
         </View>
       </KeyboardAvoidingView>
     </Modal>
