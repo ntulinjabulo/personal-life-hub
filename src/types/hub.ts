@@ -4,7 +4,14 @@ export type HubTask = {
   note: string;
   listId?: string;
   completed: boolean;
+  completedAt?: string;
   createdAt: string;
+  /** When the task is due (end of the selected day, ISO string). */
+  dueAt?: string;
+  /** When the reminder notification should fire (ISO string). */
+  reminderAt?: string;
+  /** Identifier returned by expo-notifications for the scheduled reminder. */
+  notificationId?: string;
 };
 
 export type HubListItem = { id: string; title: string; checked: boolean };

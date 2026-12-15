@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Pencil, UserRound } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { Bell, Pencil, UserRound } from 'lucide-react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppScreen } from '@/components/ui/AppScreen';
@@ -11,6 +12,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { useAppTheme, ThemeMode } from '@/hooks/use-app-theme';
 import { useHubData } from '@/hooks/use-hub-data';
+import { ensureNotificationPermission, getNotificationPermissionStatus, notificationsSupported } from '@/services/notifications';
 
 const themeOptions = [
   { value: 'system', label: 'System' },
@@ -23,6 +25,25 @@ export default function ProfileScreen() {
   const { data, setDisplayName } = useHubData();
   const [showNameForm, setShowNameForm] = useState(false);
   const [nameDraft, setNameDraft] = useState(data.displayName);
+  const [remindersOn, setRemindersOn] = useState(false);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    getNotificationPermissionStatus().then((granted) => { if (active) setRemindersOn(granted); }).catch(() => {});
+    return () => { active = false; };
+  }, []));
+
+  async function enableReminders() {
+    if (!notificationsSupported) return;
+    const granted = await ensureNotificationPermission();
+    setRemindersOn(granted);
+    if (!granted) {
+      Alert.alert('Notifications are still off', 'Allow notifications for Life Hub in Android settings, then come back to this screen.', [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Open settings', onPress: () => { void Linking.openSettings(); } },
+      ]);
+    }
+  }
 
   function saveName() {
     setDisplayName(nameDraft);
@@ -43,6 +64,17 @@ export default function ProfileScreen() {
         <AppCard style={styles.detailCard}><View style={styles.detailRow}><View style={styles.identityCopy}><AppText variant="muted">Display name</AppText><AppText style={styles.detailValue}>{data.displayName || 'Not set'}</AppText></View><AppButton label="Edit" icon={Pencil} variant="ghost" onPress={editName} /></View></AppCard>
         <AppText variant="section" style={styles.section}>Appearance</AppText>
         <AppCard style={styles.themeCard}><AppText style={styles.themeTitle}>Theme</AppText><AppText variant="muted" style={styles.themeHelp}>Choose how Life Hub looks on this device.</AppText><SegmentedControl value={mode} options={[...themeOptions]} onChange={(value: ThemeMode) => setMode(value)} /></AppCard>
+        <AppText variant="section" style={styles.section}>Reminders</AppText>
+        <AppCard style={styles.reminderCard}>
+          <View style={styles.reminderTop}>
+            <View style={[styles.reminderIcon, { backgroundColor: colors.accentSoft }]}><Bell size={18} color={colors.accent} strokeWidth={1.8} /></View>
+            <View style={styles.identityCopy}>
+              <AppText style={styles.themeTitle}>Task reminders</AppText>
+              <AppText variant="muted">{remindersOn ? 'Notifications are on for this device.' : 'Turn on notifications to get task alerts.'}</AppText>
+            </View>
+          </View>
+          <AppButton label={remindersOn ? 'Manage in settings' : 'Enable notifications'} variant={remindersOn ? 'outline' : 'primary'} onPress={remindersOn ? () => { void Linking.openSettings(); } : enableReminders} />
+        </AppCard>
         <AppCard style={styles.infoCard}><AppText style={styles.themeTitle}>Your data</AppText><AppText variant="muted" style={styles.infoText}>Entries are stored on this device without encryption. Sign-in, syncing, and bank connections aren’t available yet.</AppText></AppCard>
       </AppScreen>
       <FormModal visible={showNameForm} title="Edit display name" onClose={() => setShowNameForm(false)} onSubmit={saveName} submitLabel="Save">
@@ -55,5 +87,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 13, marginBottom: 30 }, avatar: { width: 54, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }, identityCopy: { flex: 1, gap: 4 }, name: { fontSize: 17, fontWeight: '600' }, section: { marginBottom: 12, marginTop: 4 },
   detailCard: { paddingVertical: 5, marginBottom: 25 }, detailRow: { minHeight: 65, flexDirection: 'row', alignItems: 'center' }, detailValue: { fontSize: 14, fontWeight: '500', marginTop: 4 },
-  themeCard: { padding: 15, marginBottom: 17 }, themeTitle: { fontSize: 14, fontWeight: '600' }, themeHelp: { marginTop: 5, marginBottom: 14, lineHeight: 17 }, infoCard: { padding: 15 }, infoText: { marginTop: 7, lineHeight: 18 },
+  themeCard: { padding: 15, marginBottom: 25 }, themeTitle: { fontSize: 14, fontWeight: '600' }, themeHelp: { marginTop: 5, marginBottom: 14, lineHeight: 17 },
+  reminderCard: { padding: 15, marginBottom: 25 }, reminderTop: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }, reminderIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  infoCard: { padding: 15 }, infoText: { marginTop: 7, lineHeight: 18 },
 });
